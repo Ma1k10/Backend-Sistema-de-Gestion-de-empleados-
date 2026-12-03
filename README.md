@@ -483,7 +483,270 @@ docker run -p 3001:3001 --env-file .env sistema-horarios-backend
 - Configura `JWT_SECRET` en `.env`
 - Usa un valor seguro y único
 
-## 📄 Licencia
+- 1) Entra como administrador
 
-MIT License
->>>>>>> 8bf3d2cdb98a72ddd7e94c47908b2d118e5e5e4b
+En la terminal:
+
+sudo mariadb
+2) Verifica que la base exista
+
+Dentro de MariaDB:
+
+SHOW DATABASES;
+
+Debe aparecer:
+
+sistema_horarios
+3) Reasigna permisos al usuario
+
+Ejecuta:
+
+GRANT ALL PRIVILEGES ON sistema_horarios.* TO 'sistema_user'@'localhost';
+
+Después:
+
+FLUSH PRIVILEGES;
+4) Comprueba los permisos
+
+Ejecuta:
+
+SHOW GRANTS FOR 'sistema_user'@'localhost';
+
+Deberías ver algo parecido a:
+
+GRANT ALL PRIVILEGES ON `sistema_horarios`.* TO `sistema_user`@`localhost`
+5) Prueba el acceso manualmente
+
+Sal:
+
+exit;
+
+Ahora intenta:
+
+mysql -u sistema_user -p
+
+Coloca la contraseña:
+
+123456
+
+Luego dentro:
+
+USE sistema_horarios;
+
+
+crea el usuario correcto:
+CREATE USER 'sistema_user'@'localhost' IDENTIFIED BY '123456';
+GRANT ALL PRIVILEGES ON sistema_horarios.* TO 'sistema_user'@'localhost';
+FLUSH PRIVILEGES;
+
+Verifica la base de datos
+
+Entra:
+
+	mysql -u sistema_user -p
+
+Luego:
+
+USE sistema_horarios;
+SHOW TABLES;
+
+Crear  Tablas 
+
+CREATE DATABASE sistema_horarios;
+USE sistema_horarios;
+
+-- Tabla Usuarios
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    correo VARCHAR(150) UNIQUE NOT NULL,
+    contraseña VARCHAR(255) NOT NULL,
+    rol ENUM('admin', 'empleado') NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
+        ON UPDATE CURRENT_TIMESTAMP
+);
+
+
+-- Tabla Empleados
+CREATE TABLE employees (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    posicion VARCHAR(100) NOT NULL,
+    fecha_contratacion DATE NOT NULL,
+    estado BOOLEAN DEFAULT TRUE,
+    id_usuario INT UNIQUE NOT NULL,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (id_usuario) REFERENCES users(id)
+        ON DELETE CASCADE
+);
+
+
+-- Tabla Horarios
+CREATE TABLE schedules (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_empleado INT NOT NULL,
+    fecha DATE NOT NULL,
+    hora_inicio TIME NOT NULL,
+    hora_fin TIME NOT NULL,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (id_empleado) REFERENCES employees(id)
+        ON DELETE CASCADE
+);
+
+
+-- Tabla Solicitudes de Cambio de Horario
+CREATE TABLE schedule_requests (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_empleado INT NOT NULL,
+    fecha_solicitada DATE NOT NULL,
+    nueva_hora_inicio TIME NOT NULL,
+    nueva_hora_fin TIME NOT NULL,
+
+    estado ENUM(
+        'pendiente',
+        'aprobada',
+        'rechazada'
+    ) DEFAULT 'pendiente',
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (id_empleado) REFERENCES employees(id)
+        ON DELETE CASCADE
+);
+
+Entrar a MariaDB
+CREATE DATABASE sistema_horarios;
+USE sistema_horarios;
+
+-- Tabla Usuarios
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    correo VARCHAR(150) UNIQUE NOT NULL,
+    contraseña VARCHAR(255) NOT NULL,
+    rol ENUM('admin', 'empleado') NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
+        ON UPDATE CURRENT_TIMESTAMP
+);
+
+
+-- Tabla Empleados
+CREATE TABLE employees (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    posicion VARCHAR(100) NOT NULL,
+    fecha_contratacion DATE NOT NULL,
+    estado BOOLEAN DEFAULT TRUE,
+    id_usuario INT UNIQUE NOT NULL,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (id_usuario) REFERENCES users(id)
+        ON DELETE CASCADE
+);
+
+
+-- Tabla Horarios
+CREATE TABLE schedules (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_empleado INT NOT NULL,
+    fecha DATE NOT NULL,
+    hora_inicio TIME NOT NULL,
+    hora_fin TIME NOT NULL,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (id_empleado) REFERENCES employees(id)
+        ON DELETE CASCADE
+);
+
+
+-- Tabla Solicitudes de Cambio de Horario
+CREATE TABLE schedule_requests (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_empleado INT NOT NULL,
+    fecha_solicitada DATE NOT NULL,
+    nueva_hora_inicio TIME NOT NULL,
+    nueva_hora_fin TIME NOT NULL,
+
+    estado ENUM(
+        'pendiente',
+        'aprobada',
+        'rechazada'
+    ) DEFAULT 'pendiente',
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (id_empleado) REFERENCES employees(id)
+        ON DELETE CASCADE
+);
+
+
+Desde la terminal:
+
+sudo mariadb -u root -p
+
+o:
+
+mysql -u root -p
+
+Escribe la contraseña de MariaDB.
+
+2. Ver las bases de datos existentes
+
+Dentro de MariaDB:
+
+SHOW DATABASES;
+
+Ejemplo:
+
++--------------------+
+| Database           |
++--------------------+
+| sistema_horarios   |
+| mysql              |
+| information_schema |
++--------------------+
+3. Seleccionar tu base de datos
+
+En tu caso:
+
+USE sistema_horarios;
+
+Debe aparecer:
+
+Database changed
+4. Ver las tablas creadas
+
+Ahora ejecuta:
+
+SHOW TABLES;
+
+Resultado esperado:
+
++-----------------------------+
+| Tables_in_sistema_horarios  |
++-----------------------------+
+| users                       |
+| employees                   |
+| schedules                   |
+| schedule_requests           |
++-----------------------------+
