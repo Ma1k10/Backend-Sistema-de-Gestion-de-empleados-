@@ -483,6 +483,8 @@ docker run -p 3001:3001 --env-file .env sistema-horarios-backend
 - Configura `JWT_SECRET` en `.env`
 - Usa un valor seguro y único
 
+
+
 - 1) Entra como administrador
 
 En la terminal:
@@ -496,7 +498,9 @@ SHOW DATABASES;
 
 Debe aparecer:
 
+
 sistema_horarios
+
 3) Reasigna permisos al usuario
 
 Ejecuta:
@@ -515,6 +519,7 @@ SHOW GRANTS FOR 'sistema_user'@'localhost';
 Deberías ver algo parecido a:
 
 GRANT ALL PRIVILEGES ON `sistema_horarios`.* TO `sistema_user`@`localhost`
+
 5) Prueba el acceso manualmente
 
 Sal:
@@ -534,7 +539,9 @@ Luego dentro:
 USE sistema_horarios;
 
 
+
 crea el usuario correcto:
+
 CREATE USER 'sistema_user'@'localhost' IDENTIFIED BY '123456';
 GRANT ALL PRIVILEGES ON sistema_horarios.* TO 'sistema_user'@'localhost';
 FLUSH PRIVILEGES;
@@ -548,6 +555,7 @@ Entra:
 Luego:
 
 USE sistema_horarios;
+
 SHOW TABLES;
 
 Crear  Tablas 
@@ -563,7 +571,8 @@ CREATE TABLE users (
     contraseña VARCHAR(255) NOT NULL,
     rol ENUM('admin', 'empleado') NOT NULL,
     is_active BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP DEFAULT
+CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
         ON UPDATE CURRENT_TIMESTAMP
 );
@@ -626,7 +635,9 @@ CREATE TABLE schedule_requests (
 );
 
 Entrar a MariaDB
+
 CREATE DATABASE sistema_horarios;
+
 USE sistema_horarios;
 
 -- Tabla Usuarios
