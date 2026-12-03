@@ -490,6 +490,7 @@ docker run -p 3001:3001 --env-file .env sistema-horarios-backend
 En la terminal:
 
 sudo mariadb
+
 2) Verifica que la base exista
 
 Dentro de MariaDB:
