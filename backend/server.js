@@ -6,6 +6,7 @@ const http = require('http'); // Servidor HTTP
 const cors = require('cors'); // Middleware para CORS
 const helmet = require('helmet'); // Middleware para seguridad HTTP
 const rateLimit = require('express-rate-limit'); // Middleware para limitar peticiones
+const cookieParser = require('cookie-parser'); // Middleware para parsear cookies
 const { sequelize } = require('./models'); // Conexión a la base de datos
 
 // Forzar NODE_ENV a production para asegurar configuración correcta
@@ -47,6 +48,7 @@ app.use(requestLogger);
 // Middlewares básicos
 app.use(express.json({ limit: '10mb' })); // Parsear JSON
 app.use(express.urlencoded({ extended: true, limit: '10mb' })); // Parsear URL encoded
+app.use(cookieParser()); // Parsear cookies (necesario para autenticación por cookie httpOnly)
 
 // Verificar conexión a base de datos
 app.use(checkDatabaseConnection);
@@ -58,10 +60,10 @@ if (process.env.NODE_ENV === 'production') {
 app.post('/api/auth/register', authRoutes.register); // Registrar usuario
 app.post('/api/auth/login', authRoutes.login); // Iniciar sesión
 app.post('/api/auth/logout', authRoutes.logout); // Cerrar sesión
-app.get('/api/auth/profile', authRoutes.getProfile); // Obtener perfil
-app.put('/api/auth/profile', authRoutes.updateProfile); // Actualizar perfil
-app.put('/api/auth/change-password', authRoutes.changePassword); // Cambiar contraseña
-app.post('/api/auth/refresh', authRoutes.refreshToken); // Refrescar token
+app.get('/api/auth/profile', require('./middleware/auth').authenticateToken, authRoutes.getProfile); // Obtener perfil
+app.put('/api/auth/profile', require('./middleware/auth').authenticateToken, authRoutes.updateProfile); // Actualizar perfil
+app.put('/api/auth/change-password', require('./middleware/auth').authenticateToken, authRoutes.changePassword); // Cambiar contraseña
+app.post('/api/auth/refresh', require('./middleware/auth').authenticateToken, authRoutes.refreshToken); // Refrescar token
 app.post('/api/auth/forgot-password', authRoutes.forgotPassword); // Recuperar contraseña
 app.post('/api/auth/reset-password', authRoutes.resetPassword); // Restablecer contraseña
 app.get('/api/auth/approve-reset/:token', authRoutes.approvePasswordReset); // Aprobar restablecimiento de contraseña

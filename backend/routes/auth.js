@@ -32,6 +32,47 @@ const {
 } = require('../middleware/auth');
 
 /**
+ * Calcula el maxAge de la cookie de sesión a partir de JWT_EXPIRES_IN.
+ * Soporta formatos como '24h', '7d', '30m', '3600s'. Si no se puede parsear,
+ * usa 24 horas por defecto.
+ *
+ * @returns {number} Duración en milisegundos
+ */
+const getTokenMaxAge = () => {
+  const expiresIn = process.env.JWT_EXPIRES_IN || '24h';
+  const match = expiresIn.match(/^(\d+)\s*([smhd])$/);
+  if (!match) return 24 * 60 * 60 * 1000;
+  const units = { s: 1000, m: 60 * 1000, h: 60 * 60 * 1000, d: 24 * 60 * 60 * 1000 };
+  return parseInt(match[1], 10) * units[match[2]];
+};
+
+/**
+ * Guarda el token JWT en una cookie httpOnly para que el frontend no pueda
+ * leerla con JavaScript (protección contra XSS).
+ *
+ * @param {Object} res - Objeto de respuesta Express
+ * @param {string} token - Token JWT a almacenar
+ */
+const setAuthCookie = (res, token) => {
+  res.cookie('token', token, {
+    httpOnly: true, // No accesible desde JavaScript del cliente
+    secure: process.env.NODE_ENV === 'production', // Solo HTTPS en producción
+    sameSite: 'lax', // Enviada en peticiones same-site y navegaciones GET
+    path: '/',
+    maxAge: getTokenMaxAge()
+  });
+};
+
+/**
+ * Elimina la cookie de sesión httpOnly (usado en logout).
+ *
+ * @param {Object} res - Objeto de respuesta Express
+ */
+const clearAuthCookie = (res) => {
+  res.clearCookie('token', { path: '/' });
+};
+
+/**
  * Registro de usuarios (público - crea solicitantes)
  * Crea un nuevo usuario con rol 'solicitante' y genera una solicitud de empleo
  *
@@ -115,6 +156,9 @@ const register = async (req, res) => {
     );
     console.log(' Token generado');
 
+    // Guardar token en cookie httpOnly para la sesión del frontend
+    setAuthCookie(res, token);
+
     // Responder sin la contraseña
     const userResponse = user.toJSON();
 
@@ -194,6 +238,9 @@ const login = async (req, res) => {
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || '24h' }
     );
+
+    // Guardar token en cookie httpOnly para la sesión del frontend
+    setAuthCookie(res, token);
 
     // Actualizar último login
     await user.update({ last_login: new Date() });
@@ -434,6 +481,9 @@ const refreshToken = async (req, res) => {
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || '24h' }
     );
+
+    // Guardar el nuevo token en la cookie httpOnly
+    setAuthCookie(res, token);
 
     res.json({
       success: true,
@@ -980,6 +1030,9 @@ const rejectPasswordReset = async (req, res) => {
  * @returns {Object} Respuesta JSON confirmando el logout
  */
 const logout = (req, res) => {
+  // Eliminar la cookie httpOnly de sesión
+  clearAuthCookie(res);
+
   res.json({
     success: true,
     message: 'Logout exitoso'

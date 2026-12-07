@@ -16,6 +16,22 @@ const jwt = require('jsonwebtoken');
 const { User } = require('../models');
 
 /**
+ * Extrae el token JWT de la solicitud.
+ * Prioriza la cookie httpOnly 'token' (autenticación por cookie) y, como
+ * fallback, el header Authorization con esquema Bearer (clientes móviles/API).
+ *
+ * @param {Object} req - Objeto de solicitud Express
+ * @returns {string|null} Token JWT encontrado o null
+ */
+const extractToken = (req) => {
+  if (req.cookies && req.cookies.token) {
+    return req.cookies.token;
+  }
+  const authHeader = req.headers['authorization'];
+  return authHeader && authHeader.split(' ')[1]; // Formato: Bearer <token>
+};
+
+/**
  * Middleware de autenticación JWT
  * Verifica que el token JWT sea válido y que el usuario exista y esté activo
  *
@@ -32,9 +48,8 @@ const { User } = require('../models');
  */
 const authenticateToken = async (req, res, next) => {
   try {
-    // Obtener el token del header Authorization
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1]; // Formato: Bearer <token>
+    // Obtener el token de la cookie httpOnly o del header Authorization
+    const token = extractToken(req);
 
     if (!token) {
       return res.status(401).json({
@@ -150,8 +165,7 @@ const requireAuth = checkRole(['admin', 'empleado']); // Admins o empleados
  */
 const optionalAuth = async (req, res, next) => {
   try {
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
+    const token = extractToken(req);
 
     if (token) {
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
