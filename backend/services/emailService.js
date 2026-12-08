@@ -1,7 +1,7 @@
 /**
- * SERVICIO DE EMAIL (SENDGRID)
+ * SERVICIO DE EMAIL (RESEND)
  * Archivo: backend/services/emailService.js
- * Descripción: Servicio para envío de emails usando SendGrid API.
+ * Descripción: Servicio para envío de emails usando Resend API.
  *              Proporciona métodos para enviar diferentes tipos de notificaciones
  *              por email con plantillas HTML personalizadas.
  *
@@ -15,51 +15,56 @@
  * - sendScheduleAssignedEmail: Enviar email de horario asignado
  */
 
-const sgMail = require('@sendgrid/mail');
+const { Resend } = require('resend');
 
 /**
  * Clase EmailService
- * Servicio para envío de emails usando SendGrid
+ * Servicio para envío de emails usando Resend
  */
 class EmailService {
   /**
    * Constructor de EmailService
-   * Inicializa la configuración de SendGrid y variables de entorno
+   * Inicializa la configuración de Resend y variables de entorno
    */
   constructor() {
-    sgMail.setApiKey(process.env.SENDGRID_API_KEY);
-    this.fromEmail = process.env.SENDGRID_FROM_EMAIL;
+    this.resend = process.env.RESEND_API_KEY
+      ? new Resend(process.env.RESEND_API_KEY)
+      : null;
+    this.fromEmail = process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
     this.frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
   }
 
   /**
    * Enviar email genérico
-   * Envía un email usando SendGrid con contenido HTML y texto plano
+   * Envía un email usando Resend con contenido HTML y texto plano
    *
    * @param {string} to - Dirección email del destinatario
    * @param {string} subject - Asunto del email
    * @param {string} htmlContent - Contenido HTML del email
    * @param {string} textContent - Contenido de texto plano (opcional)
-   * @returns {Promise<Object>} Promesa que resuelve al resultado de SendGrid
+   * @returns {Promise<Object>} Promesa que resuelve al resultado de Resend
    */
   async sendEmail(to, subject, htmlContent, textContent = null) {
     try {
+      if (!this.resend) {
+        throw new Error('RESEND_API_KEY no está configurada en las variables de entorno');
+      }
       const msg = {
-        to,
         from: this.fromEmail,
+        to,
         subject,
         html: htmlContent,
         text: textContent || this.stripHtml(htmlContent)
       };
 
-      const result = await sgMail.send(msg);
+      const result = await this.resend.emails.send(msg);
+      if (result.error) {
+        throw new Error(`Resend error: ${result.error.message}`);
+      }
       console.log(`✅ Email enviado exitosamente a ${to}`);
       return result;
     } catch (error) {
       console.error(`❌ Error al enviar email a ${to}:`, error.message);
-      if (error.response) {
-        console.error('Response:', JSON.stringify(error.response.body, null, 2));
-      }
       throw new Error(`Error al enviar email: ${error.message}`);
     }
   }

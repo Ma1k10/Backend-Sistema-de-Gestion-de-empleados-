@@ -9,7 +9,7 @@ API REST del sistema de gestión de horarios de empleados. Construida con **Node
 - **MySQL** (`mysql2`) — base de datos
 - **JWT** (`jsonwebtoken`) + **bcryptjs** — autenticación y contraseñas
 - **helmet**, **cors**, **express-rate-limit**, **express-validator** — seguridad
-- **nodemailer** / **@sendgrid/mail** — envío de correos (recuperación de contraseña, notificaciones)
+- **nodemailer** / **resend** — envío de correos (recuperación de contraseña, notificaciones)
 - **multer** — subida de archivos
 
 ## Requisitos previos
@@ -55,9 +55,9 @@ EMAIL_SECURE=false
 EMAIL_USER=tu_email@gmail.com
 EMAIL_PASS=tu_app_password
 
-# SendGrid (alternativa / principal en producción)
-SENDGRID_API_KEY=SG.xxxxx
-SENDGRID_FROM_EMAIL=tu_email@gmail.com
+# Resend (servicio de email principal)
+RESEND_API_KEY=re_xxxxx
+RESEND_FROM_EMAIL=onboarding@resend.dev
 
 # URLs de la aplicación
 BACKEND_URL=http://localhost:3001

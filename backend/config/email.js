@@ -2,7 +2,7 @@
  * CONFIGURACIÓN DE EMAIL
  * Archivo: backend/config/email.js
  * Descripción: Módulo que centraliza el envío de emails del sistema.
- *              Utiliza SendGrid como servicio principal y Gmail SMTP como fallback.
+ *              Utiliza Resend como servicio principal y Gmail SMTP como fallback.
  *              Maneja diferentes tipos de notificaciones: recuperación de contraseña,
  *              bienvenida, aprobación/rechazo de empleados, cambios de horarios.
  */
@@ -15,7 +15,7 @@ const nodemailer = require('nodemailer');
  * @returns {object} Transporter de nodemailer configurado para Gmail SMTP
  *
  * Esta función crea un transporter de nodemailer usando Gmail SMTP.
- * Se usa como alternativa cuando SendGrid falla o no está configurado.
+ * Se usa como alternativa cuando Resend falla o no está configurado.
  * Requiere variables de entorno: EMAIL_HOST, EMAIL_PORT, EMAIL_USER, EMAIL_PASS
  */
 const createGmailTransporter = () => {
@@ -43,7 +43,7 @@ const createGmailTransporter = () => {
  * - Información sobre qué sucede al aprobar
  * - Advertencias de seguridad
  *
- * Intenta primero con SendGrid, si falla usa Gmail SMTP como fallback
+ * Intenta primero con Resend, si falla usa Gmail SMTP como fallback
  */
 const sendPasswordResetEmail = async (adminEmail, employeeEmail, resetToken) => {
   // Generar URLs para aprobar y rechazar la solicitud
@@ -132,14 +132,14 @@ const sendPasswordResetEmail = async (adminEmail, employeeEmail, resetToken) => 
   `;
 
   try {
-    // Intentar enviar usando SendGrid (servicio principal)
+    // Intentar enviar usando Resend (servicio principal)
     await emailService.sendEmail(adminEmail, '🔐 Solicitud de Recuperación de Contraseña - Sistema de Horarios', html);
     console.log('Email de recuperación enviado al administrador:', adminEmail);
     return true;
   } catch (error) {
-    console.error('Error con SendGrid, intentando con Gmail SMTP:', error.message);
+    console.error('Error con Resend, intentando con Gmail SMTP:', error.message);
 
-    // Fallback a Gmail SMTP si SendGrid falla
+    // Fallback a Gmail SMTP si Resend falla
     try {
       const transporter = createGmailTransporter();
       const gmailMsg = {
@@ -154,7 +154,7 @@ const sendPasswordResetEmail = async (adminEmail, employeeEmail, resetToken) => 
       return true;
     } catch (gmailError) {
       console.error('Error con Gmail SMTP:', gmailError.message);
-      console.error('Error original de SendGrid:', error.message);
+      console.error('Error original de Resend:', error.message);
       return false;
     }
   }
@@ -175,7 +175,7 @@ const sendPasswordResetApproval = async (employeeEmail, resetToken) => {
     console.log('Email de aprobación enviado al empleado:', employeeEmail);
     return true;
   } catch (error) {
-    console.error('Error con SendGrid, intentando con Gmail SMTP:', error.message);
+    console.error('Error con Resend, intentando con Gmail SMTP:', error.message);
 
     // Fallback a Gmail SMTP
     try {
@@ -194,7 +194,7 @@ const sendPasswordResetApproval = async (employeeEmail, resetToken) => {
       return true;
     } catch (gmailError) {
       console.error('Error con Gmail SMTP:', gmailError.message);
-      console.error('Error original de SendGrid:', error.message);
+      console.error('Error original de Resend:', error.message);
       return false;
     }
   }
@@ -266,7 +266,7 @@ const sendPasswordResetConfirmation = async (employeeEmail) => {
     console.log('Email de confirmación enviado al empleado:', employeeEmail);
     return true;
   } catch (error) {
-    console.error('Error con SendGrid, intentando con Gmail SMTP:', error.message);
+    console.error('Error con Resend, intentando con Gmail SMTP:', error.message);
 
     // Fallback a Gmail SMTP
     try {
@@ -283,7 +283,7 @@ const sendPasswordResetConfirmation = async (employeeEmail) => {
       return true;
     } catch (gmailError) {
       console.error('Error con Gmail SMTP:', gmailError.message);
-      console.error('Error original de SendGrid:', error.message);
+      console.error('Error original de Resend:', error.message);
       return false;
     }
   }
